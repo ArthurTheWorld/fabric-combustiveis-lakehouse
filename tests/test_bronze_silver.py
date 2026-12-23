@@ -92,3 +92,33 @@ def test_repeticao_no_mesmo_lote_com_preco_igual_nao_e_suspeita(spark, lago):
     saida = carregar("ca-2025-01.csv", linha_anp(), linha_anp())
     assert saida["repetidas"] == 1
     assert _precos(spark, caminhos).first()["suspeito"] is False
+
+
+def _semanas(*precos):
+    dias = ["07/01/2025", "14/01/2025", "21/01/2025", "28/01/2025"]
+    return [linha_anp(data_coleta=d, valor_venda=p) for d, p in zip(dias, precos)]
+
+
+@pytest.mark.parametrize(
+    "precos, marcados",
+    [
+        (("3,59", "6,59", "3,59"), ["6.590"]),  # volta ao normal: erro provavel
+        (("6,59", "3,59", "6,59"), ["3.590"]),
+        (("4,00", "6,00", "6,10"), []),  # reajuste que fica
+        (("9,19", "9,19", "9,19"), []),  # caro o tempo todo
+    ],
+)
+def test_so_salto_isolado_e_suspeito(spark, lago, precos, marcados):
+    caminhos, carregar = lago
+    carregar("ca-2025-01.csv", *_semanas(*precos))
+    suspeitos = _precos(spark, caminhos).where("salto_isolado AND suspeito").collect()
+    assert [str(r["preco_venda"]) for r in suspeitos] == marcados
+
+
+def test_salto_so_e_confirmado_quando_chega_a_coleta_seguinte(spark, lago):
+    caminhos, carregar = lago
+    linhas = _semanas("3,59", "6,59", "3,59")
+    carregar("ca-2025-01.csv", *linhas[:2])
+    assert _precos(spark, caminhos).where("suspeito").count() == 0
+    carregar("mensal-2025-01-gasolina-etanol.csv", linhas[2])
+    assert _precos(spark, caminhos).where("suspeito").count() == 1

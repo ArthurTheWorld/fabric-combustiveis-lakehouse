@@ -48,9 +48,11 @@ CATEGORIAS = {
     "GNV": "GNV",
 }
 
-# Desvio maximo em relacao a mediana do mesmo produto, UF e mes.
-DESVIO_MAXIMO = 0.30
-MINIMO_PARA_MEDIANA = 10
+# Salto isolado: o preco difere mais que isto da coleta anterior E da seguinte do
+# mesmo posto e produto. Comparar com a mediana da cidade ou da UF marcaria como
+# erro os postos que sao caros o ano todo.
+SALTO_MAXIMO = 0.30
+JANELA_VIZINHOS_DIAS = 60
 
 
 @dataclass(frozen=True)

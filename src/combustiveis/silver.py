@@ -10,9 +10,9 @@ from . import tabelas
 from .bronze import TABELA as BRONZE
 from .config import (
     COLUNAS_ANP,
-    DESVIO_MAXIMO,
     FAIXAS_PRECO,
-    MINIMO_PARA_MEDIANA,
+    JANELA_VIZINHOS_DIAS,
+    SALTO_MAXIMO,
     Caminhos,
 )
 
@@ -25,7 +25,7 @@ COLUNAS_NEGOCIO = [
     "regiao", "uf", "municipio", "revenda", "rua", "numero", "complemento", "bairro", "cep",
     "unidade", "bandeira", "preco_venda", "ano_mes",
 ]
-MARCAS = ["fora_da_faixa", "divergente", "fora_do_padrao_local"]
+MARCAS = ["fora_da_faixa", "divergente", "salto_isolado"]
 
 
 def _texto(coluna: str):
@@ -148,29 +148,39 @@ def _gravar_precos(spark, caminho: str, novos: DataFrame) -> dict:
     return tabelas._metricas(spark, caminho)
 
 
-def marcar_suspeitos(spark, caminho: str, meses: list[int]) -> dict:
-    """Recalcula, nos meses afetados, o desvio da mediana local e o resumo das marcas.
+def marcar_suspeitos(spark, caminho: str, postos: DataFrame) -> dict:
+    """Procura saltos isolados no historico dos postos afetados e resume as marcas.
 
-    A mediana usa todo o mes ja carregado, por isso roda depois do MERGE.
+    So um salto que volta ao normal na coleta seguinte e marcado: reajuste real
+    permanece. Por isso a ultima coleta de um posto so e avaliada quando chega a
+    proxima, e a etapa roda depois do MERGE.
     """
-    precos = tabelas.ler(spark, caminho).where(F.col("ano_mes").isin(meses))
-    grupo = ["produto", "uf", "ano_mes"]
-    medianas = (
-        precos.where("NOT fora_da_faixa")
-        .groupBy(*grupo)
-        .agg(F.expr("percentile(preco_venda, 0.5)").alias("mediana"), F.count("*").alias("n"))
-    )
-    desvio = F.abs(F.col("preco_venda").cast("double") / F.col("mediana") - 1)
+    precos = tabelas.ler(spark, caminho).join(postos.select("cnpj").distinct(), "cnpj", "left_semi")
+    historico = Window.partitionBy("cnpj", "produto").orderBy("data_coleta")
+
+    def salto(funcao):
+        vizinho = funcao("preco_venda").over(historico).cast("double")
+        dias = F.abs(F.datediff("data_coleta", funcao("data_coleta").over(historico)))
+        variacao = F.col("preco_venda").cast("double") / vizinho - 1
+        return F.when(dias <= JANELA_VIZINHOS_DIAS, variacao)
+
     calculo = (
-        precos.join(medianas, grupo, "left")
+        precos.withColumn("_antes", salto(F.lag))
+        .withColumn("_depois", salto(F.lead))
         .withColumn(
-            "fora_do_padrao_local",
-            F.coalesce((F.col("n") >= MINIMO_PARA_MEDIANA) & (desvio > DESVIO_MAXIMO), F.lit(False)),
+            "salto_isolado",
+            F.coalesce(
+                (F.least("_antes", "_depois") > SALTO_MAXIMO)
+                | (F.greatest("_antes", "_depois") < -SALTO_MAXIMO),
+                F.lit(False),
+            )
+            & F.col("_antes").isNotNull()
+            & F.col("_depois").isNotNull(),
         )
     )
     for nome, expressao in _derivar_suspeita().items():
         calculo = calculo.withColumn(nome, F.expr(expressao))
-    colunas = ["fora_do_padrao_local", "suspeito", "motivos_suspeita"]
+    colunas = ["salto_isolado", "suspeito", "motivos_suspeita"]
     mudou = " OR ".join(f"NOT (t.{c} <=> s.{c})" for c in colunas)
     (
         DeltaTable.forPath(spark, caminho)
@@ -229,7 +239,7 @@ def processar(spark, caminhos: Caminhos, agora: datetime | None = None) -> dict:
             *COLUNAS_NEGOCIO,
             fora_da_faixa().alias("fora_da_faixa"),
             "divergente",
-            F.lit(False).alias("fora_do_padrao_local"),
+            F.lit(False).alias("salto_isolado"),
             F.lit(False).alias("suspeito"),
             F.lit(None).cast("string").alias("motivos_suspeita"),
             "arquivo_origem",
@@ -239,10 +249,8 @@ def processar(spark, caminhos: Caminhos, agora: datetime | None = None) -> dict:
         )
         total_rejeitadas = rejeitadas.count()
         total_unicas = validas.select(*CHAVE).distinct().count()
-        meses = [r[0] for r in validas.select("ano_mes").distinct().collect()]
         metricas = _gravar_precos(spark, caminhos.tabela(PRECOS), novos)
-        if meses:
-            marcar_suspeitos(spark, caminhos.tabela(PRECOS), meses)
+        marcar_suspeitos(spark, caminhos.tabela(PRECOS), validas)
         tabelas.upsert(spark, cargas, controle, ["arquivo_origem", "arquivo_sha256"])
     finally:
         normalizado.unpersist()

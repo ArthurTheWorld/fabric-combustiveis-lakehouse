@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 from . import tabelas
 from .bronze import TABELA as BRONZE
-from .config import DESVIO_MAXIMO, FAIXAS_PRECO, Caminhos
+from .config import FAIXAS_PRECO, SALTO_MAXIMO, Caminhos
 from .gold import DIM_DATA, DIM_MUNICIPIO, DIM_POSTO, DIM_PRODUTO, FATO
 from .silver import CHAVE, CONTROLE, PRECOS, QUARENTENA
 
@@ -130,8 +130,8 @@ def verificar(spark, caminhos: Caminhos) -> list[Resultado]:
         "SELECT count_if(fora_da_faixa) FROM silver_precos", "silver_precos",
     )
     registrar(
-        "faixa de preco", f"mais de {DESVIO_MAXIMO:.0%} da mediana do produto, UF e mes", "aviso",
-        "SELECT count_if(fora_do_padrao_local) FROM silver_precos", "silver_precos",
+        "faixa de preco", f"salto isolado acima de {SALTO_MAXIMO:.0%} no historico do posto", "aviso",
+        "SELECT count_if(salto_isolado) FROM silver_precos", "silver_precos",
     )
     registrar(
         "divergencia", "mesma chave com precos diferentes entre arquivos", "aviso",
