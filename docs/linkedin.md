@@ -55,4 +55,4 @@ Dados da ANP: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/se
 - As médias são simples, sobre a amostra da ANP. Não são o número oficial.
 - Os dados mostram a alta do diesel, não a causa. Não atribuir motivo sem fonte.
 - Bandeira branca mais barata é uma diferença média, não prova de causa.
-- Parte das trocas de bandeira é mudança de nome da distribuidora.
+- Parte das trocas de bandeira pode ser só mudança de nome da distribuidora (por exemplo, TotalEnergies para Nexta).
