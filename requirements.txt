@@ -5,7 +5,6 @@ pytest==9.2.0
 pyyaml==6.0.5
 # Dashboard
 streamlit==1.69.0
-plotly==7.3.0
 pandas==3.1.2
 duckdb==2.0.1
 deltalake==1.7.0

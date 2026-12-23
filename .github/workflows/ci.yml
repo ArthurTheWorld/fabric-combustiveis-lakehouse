@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo:
+          - tests/test_ingestao.py tests/test_bronze_silver.py
+          - tests/test_idempotencia.py tests/test_gold.py tests/test_dashboard.py
+          - tests/test_qualidade.py tests/test_fabric.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: pip install -r requirements.txt
+      - run: python scripts/baixar_jars.py
+      - run: pytest -v ${{ matrix.grupo }}
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fabric-combustiveis:ci .
+      - name: Pipeline completo na imagem, com dados sinteticos
+        run: docker run --rm fabric-combustiveis:ci python -m combustiveis.local --fonte sintetico
