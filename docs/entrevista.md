@@ -67,7 +67,7 @@ O PySpark e o Delta deste projeto mudariam pouco entre os dois. Mudariam a orque
 
 ## Um erro meu que os dados mostraram
 
-Minha primeira regra marcava como suspeito o preço distante da mediana da UF. Com dados reais, ela marcou postos que são caros o ano todo, e tirá-los enviesaria a média. Troquei por salto isolado: o preço difere muito da coleta anterior **e** da seguinte do mesmo posto. Os casos restantes parecem erro de lançamento, como etanol com preço de gasolina em uma única semana.
+Minha primeira regra marcava como suspeito o preço distante da mediana da UF. Com dados reais, ela marcou postos que são caros o ano todo, e tirá-los enviesaria a média. Troquei por salto isolado: o preço difere muito da coleta anterior **e** da seguinte do mesmo posto. Ainda assim, suspeito não quer dizer errado: parte dos casos é de poucos postos que alternam entre dois preços ao longo das semanas. Pode ser promoção ou erro de coleta, e o dado sozinho não responde. Por isso a regra marca e não corrige.
 
 ## O que eu faria diferente em produção
 

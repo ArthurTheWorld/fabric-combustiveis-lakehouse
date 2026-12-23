@@ -96,7 +96,7 @@ Pontos a conferir na primeira execução: acesso de saída ao site da ANP, camin
 - **Semestral vence o mensal** quando os dois trazem a mesma coleta. Se os preços forem diferentes, a linha fica marcada como divergente.
 - **SCD2 recalculado a partir da Silver.** Dado atrasado corrige a vigência. A ANP não informa a data da troca, então `valido_de` é a primeira coleta com a bandeira nova.
 - **Chaves substitutas por hash**, para a mesma entrada gerar sempre a mesma chave.
-- **Suspeito é salto isolado no histórico do próprio posto**, não distância da mediana da região. O preço continua na fato, marcado, e fica fora das médias.
+- **Suspeito é salto isolado no histórico do próprio posto**, não distância da mediana da região. O preço continua na fato, marcado, e fica fora das médias. Suspeito não quer dizer errado: um posto que alterna entre dois preços também é marcado.
 - **Direct Lake on OneLake**, sem retorno para DirectQuery. Por isso não há coluna calculada: tudo é resolvido na Gold.
 
 ## Limites
