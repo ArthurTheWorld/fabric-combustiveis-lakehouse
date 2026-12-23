@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "combustiveis"
+version = "0.1.0"
+description = "Lakehouse de precos de combustiveis da ANP para o Microsoft Fabric"
+requires-python = ">=3.11"
+authors = [{ name = "Luiz Arthur" }]
+# Sem dependencias declaradas: Spark e Delta ja vem no runtime do Fabric.
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

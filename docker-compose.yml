@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: fabric-combustiveis:local
+    volumes:
+      - .:/app
+  dashboard:
+    image: fabric-combustiveis:local
+    volumes:
+      - .:/app
+    command: streamlit run dashboard/app.py --server.address=0.0.0.0 --server.headless=true
+    ports:
+      - "127.0.0.1:8501:8501"

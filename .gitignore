@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+build/
+*.egg-info/
+spark-warehouse/
+metastore_db/
+derby.log
+.env
+
+# Java e JARs portateis (Windows, sem Docker)
+.ferramentas/

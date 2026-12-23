@@ -1,0 +1,11 @@
+# Spark e Delta iguais aos do Fabric Runtime 2.0 (Spark 4.1, Delta 4.2, Python 3.13, Java 21)
+pyspark==4.1.1
+delta-spark==4.2.0
+pytest==9.2.0
+pyyaml==6.0.5
+# Dashboard
+streamlit==1.69.0
+plotly==7.3.0
+pandas==3.1.2
+duckdb==2.0.1
+deltalake==1.7.0
