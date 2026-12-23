@@ -32,6 +32,7 @@ def criar_sessao(raiz_projeto: str | None = None, memoria: str = "4g", particoes
         .config("spark.databricks.delta.snapshotPartitions", "2")
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.enabled", "false")
+        .config("spark.ui.showConsoleProgress", "false")
         .config("spark.log.level", "ERROR")
     )
     jars = sorted((ferramentas / "jars").glob("*.jar"))

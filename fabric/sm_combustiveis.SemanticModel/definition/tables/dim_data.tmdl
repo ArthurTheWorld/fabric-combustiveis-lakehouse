@@ -1,0 +1,70 @@
+/// Calendário contínuo. Uma linha por dia.
+table dim_data
+	dataCategory: Time
+
+	column sk_data
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_data
+
+	column data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data
+
+	column ano
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mes
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: mes
+
+	column nome_mes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nome_mes
+		sortByColumn: mes
+
+	column trimestre
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	column semestre
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: semestre
+
+	column ano_mes
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+	column primeiro_dia_mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: primeiro_dia_mes
+
+	column semana_iso
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: semana_iso
+
+	column dia_semana
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+	partition dim_data = entity
+		mode: directLake
+		source
+			entityName: dim_data
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_combustiveis'

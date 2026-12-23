@@ -1,0 +1,31 @@
+/// Uma linha por município e UF.
+table dim_municipio
+
+	column sk_municipio
+		dataType: int64
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_municipio
+
+	column municipio
+		dataType: string
+		summarizeBy: none
+		sourceColumn: municipio
+
+	column uf
+		dataType: string
+		summarizeBy: none
+		sourceColumn: uf
+
+	column regiao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: regiao
+
+	partition dim_municipio = entity
+		mode: directLake
+		source
+			entityName: dim_municipio
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_combustiveis'

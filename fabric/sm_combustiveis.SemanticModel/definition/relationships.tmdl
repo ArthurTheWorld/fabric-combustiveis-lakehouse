@@ -1,0 +1,15 @@
+relationship fato_data
+	fromColumn: fato_preco.sk_data
+	toColumn: dim_data.sk_data
+
+relationship fato_produto
+	fromColumn: fato_preco.sk_produto
+	toColumn: dim_produto.sk_produto
+
+relationship fato_posto
+	fromColumn: fato_preco.sk_posto
+	toColumn: dim_posto.sk_posto
+
+relationship fato_municipio
+	fromColumn: fato_preco.sk_municipio
+	toColumn: dim_municipio.sk_municipio

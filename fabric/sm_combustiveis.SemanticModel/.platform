@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_combustiveis",
+    "description": "Modelo Direct Lake on OneLake sobre a Gold"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "22a64058-eb3c-5eda-9415-8ec87fcf6824"
+  }
+}

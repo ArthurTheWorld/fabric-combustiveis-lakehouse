@@ -1,0 +1,73 @@
+/// Posto com histórico de bandeira (SCD tipo 2). Uma linha por posto e vigência.
+table dim_posto
+
+	column sk_posto
+		dataType: int64
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_posto
+
+	column cnpj
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cnpj
+
+	column revenda
+		dataType: string
+		summarizeBy: none
+		sourceColumn: revenda
+
+	column bandeira
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bandeira
+
+	column rua
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rua
+
+	column numero
+		dataType: string
+		summarizeBy: none
+		sourceColumn: numero
+
+	column bairro
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bairro
+
+	column cep
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cep
+
+	column valido_de
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: valido_de
+
+	column valido_ate
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: valido_ate
+
+	column versao
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: versao
+
+	column atual
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: atual
+
+	partition dim_posto = entity
+		mode: directLake
+		source
+			entityName: dim_posto
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_combustiveis'

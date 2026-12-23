@@ -1,0 +1,31 @@
+/// Combustível. Uma linha por produto.
+table dim_produto
+
+	column sk_produto
+		dataType: int64
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_produto
+
+	column produto
+		dataType: string
+		summarizeBy: none
+		sourceColumn: produto
+
+	column categoria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column unidade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: unidade
+
+	partition dim_produto = entity
+		mode: directLake
+		source
+			entityName: dim_produto
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_combustiveis'

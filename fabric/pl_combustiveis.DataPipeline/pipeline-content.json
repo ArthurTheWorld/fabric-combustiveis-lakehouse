@@ -1,0 +1,151 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "Ingestao",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "b89d36ea-eed3-5145-bc8b-fea6a2e7d30f",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "fonte": {
+              "value": {
+                "value": "@pipeline().parameters.fonte",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "inicio": {
+              "value": {
+                "value": "@pipeline().parameters.inicio",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "fim": {
+              "value": {
+                "value": "@pipeline().parameters.fim",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "Bronze",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Ingestao",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "60a9973b-c7bb-5a34-bea3-7f883ee97b2c",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Silver",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Bronze",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "504106b2-86ec-592d-8f52-e34c58b2fd80",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Gold",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Silver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "32b904d8-be69-5fe9-948c-644dfbfd423f",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Testes",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "6c6ba337-fe7b-5446-90c9-212869efe2b2",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    ],
+    "parameters": {
+      "fonte": {
+        "type": "string",
+        "defaultValue": "anp"
+      },
+      "inicio": {
+        "type": "string",
+        "defaultValue": "2025-01"
+      },
+      "fim": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    }
+  }
+}

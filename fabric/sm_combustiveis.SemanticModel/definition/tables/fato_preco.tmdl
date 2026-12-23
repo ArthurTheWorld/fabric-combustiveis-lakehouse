@@ -1,0 +1,96 @@
+/// Um preço de venda por posto, produto e data de coleta.
+table fato_preco
+
+	/// Média sem os preços marcados como suspeitos.
+	measure 'Preco Medio' = CALCULATE(AVERAGE(fato_preco[preco_venda]), KEEPFILTERS(fato_preco[preco_suspeito] = FALSE()))
+		formatString: "R$" #,##0.00
+
+	measure 'Preco Minimo' = CALCULATE(MIN(fato_preco[preco_venda]), KEEPFILTERS(fato_preco[preco_suspeito] = FALSE()))
+		formatString: "R$" #,##0.00
+
+	measure 'Preco Maximo' = CALCULATE(MAX(fato_preco[preco_venda]), KEEPFILTERS(fato_preco[preco_suspeito] = FALSE()))
+		formatString: "R$" #,##0.00
+
+	/// Quantidade de preços coletados, inclusive os suspeitos.
+	measure 'Coletas' = COUNTROWS(fato_preco)
+		formatString: #,##0
+
+	/// Conta CNPJ, não versões do SCD2.
+	measure 'Postos Pesquisados' = CALCULATE(DISTINCTCOUNT(dim_posto[cnpj]), fato_preco)
+		formatString: #,##0
+
+	measure 'Preco Medio Mes Anterior' = CALCULATE([Preco Medio], DATEADD(dim_data[data], -1, MONTH))
+		formatString: "R$" #,##0.00
+
+	measure 'Variacao Mensal %' = DIVIDE([Preco Medio] - [Preco Medio Mes Anterior], [Preco Medio Mes Anterior])
+		formatString: 0.0%
+
+	/// Ignora o filtro de município, UF e região.
+	measure 'Preco Medio Brasil' = CALCULATE([Preco Medio], REMOVEFILTERS(dim_municipio))
+		formatString: "R$" #,##0.00
+
+	measure 'Diferenca para o Brasil' = IF(NOT ISBLANK([Preco Medio]), [Preco Medio] - [Preco Medio Brasil])
+		formatString: "R$" #,##0.00
+
+	/// Preço do etanol dividido pelo da gasolina comum.
+	measure 'Paridade Etanol Gasolina' = DIVIDE(CALCULATE([Preco Medio], dim_produto[produto] = "ETANOL"), CALCULATE([Preco Medio], dim_produto[produto] = "GASOLINA"))
+		formatString: 0.0%
+
+	measure 'Precos Suspeitos' = CALCULATE(COUNTROWS(fato_preco), KEEPFILTERS(fato_preco[preco_suspeito] = TRUE())) + 0
+		formatString: #,##0
+
+	measure 'Suspeitos %' = DIVIDE([Precos Suspeitos], [Coletas])
+		formatString: 0.00%
+
+	column id_preco
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: id_preco
+
+	column sk_data
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_data
+
+	column sk_produto
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_produto
+
+	column sk_posto
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_posto
+
+	column sk_municipio
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sk_municipio
+
+	column preco_venda
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: preco_venda
+
+	column preco_suspeito
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: preco_suspeito
+
+	column motivos_suspeita
+		dataType: string
+		summarizeBy: none
+		sourceColumn: motivos_suspeita
+
+	partition fato_preco = entity
+		mode: directLake
+		source
+			entityName: fato_preco
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_combustiveis'

@@ -1,0 +1,9 @@
+expression WorkspaceId = "11111111-1111-1111-1111-111111111111" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+
+expression LakehouseId = "22222222-2222-2222-2222-222222222222" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+
+expression 'DirectLake - lh_combustiveis' =
+	let
+		Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/" & WorkspaceId & "/" & LakehouseId, [HierarchicalNavigation = true])
+	in
+		Source

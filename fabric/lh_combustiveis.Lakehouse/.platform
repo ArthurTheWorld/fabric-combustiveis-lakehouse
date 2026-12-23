@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "lh_combustiveis",
+    "description": "Lakehouse unico, com schemas bronze, silver e gold"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "12b8172f-0d88-5bcd-8b58-c87c3f5caa1d"
+  }
+}

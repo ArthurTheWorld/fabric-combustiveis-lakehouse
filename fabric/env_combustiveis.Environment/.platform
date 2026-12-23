@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Environment",
+    "displayName": "env_combustiveis",
+    "description": "Runtime 2.0 com o pacote combustiveis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9672c143-fb37-5946-bfa2-e5bb8347d2b8"
+  }
+}
