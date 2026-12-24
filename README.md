@@ -114,7 +114,7 @@ fabric/             itens do Fabric no formato do Git
 dashboard/          Streamlit
 tests/              pytest
 scripts/            preparo do ambiente, wheel e números dos textos
-docs/               perguntas de entrevista e números para o LinkedIn
+docs/               texto e números para o LinkedIn
 ```
 
 Autor: Luiz Arthur ([ArthurTheWorld](https://github.com/ArthurTheWorld)). Dados: ANP.
